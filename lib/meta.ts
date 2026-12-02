@@ -1,6 +1,6 @@
-import { select, confirm } from "@inquirer/prompts";
-import { color } from "bun";
 import { readdir } from "node:fs/promises";
+import { confirm, select } from "@inquirer/prompts";
+import { color } from "bun";
 
 export const determineDayPartToRun = async () => {
   const currentYear = await confirm({
@@ -76,32 +76,25 @@ export const determineDayPartToRunFromArgs = (args: {
   };
 };
 
-export const getDayFunction = async (
-  year: string,
-  day: string,
-  part: string,
-) => {
-  return (await import(`../${createDayPath(year, day)}/${part}.ts`))
-    .default as (input: string[] | string) => Promise<unknown>;
+export const getDayFunction = async (year: string, day: string, part: string) => {
+  return (await import(`../${createDayPath(year, day)}/${part}.ts`)).default as (
+    input: string[] | string,
+  ) => Promise<unknown>;
 };
 
 const daysThatShouldGetRawInput = {
   "2024": ["day-5", "day-13", "day-15", "day-24", "day-25"],
   "2017": ["day-25"],
   "2025": ["day-12"],
+  "2026": ["day-02"],
 } as Record<string, string[]>;
 
-export const processInput = async (
-  year: string,
-  day: string,
-  runWithRealInput: boolean,
-) => {
+export const processInput = async (year: string, day: string, runWithRealInput: boolean) => {
   const rawInput = runWithRealInput
     ? await Bun.file(`${createDayPath(year, day)}/input.txt`).text()
     : await Bun.file(`${createDayPath(year, day)}/test.txt`).text();
 
-  if ((daysThatShouldGetRawInput[year] ?? []).includes(`day-${day}`))
-    return rawInput;
+  if ((daysThatShouldGetRawInput[year] ?? []).includes(`day-${day}`)) return rawInput;
 
   return rawInput.split("\n").filter((line) => line !== "");
 };
@@ -117,5 +110,4 @@ export const formatDayPart = (dayOrPart: string, capitalize = false) => {
   return withoutDash.charAt(0).toUpperCase() + withoutDash.slice(1);
 };
 
-export const createDayPath = (year: string, day: string) =>
-  `./${year}/days/day-${day.padStart(2, "0")}`;
+export const createDayPath = (year: string, day: string) => `./${year}/days/day-${day.padStart(2, "0")}`;
