@@ -143,6 +143,10 @@ It uses the following technologies:
 
 ## Solve time charts
 
+### 2026
+
+![2026 chart](./charts/2026.png)
+
 ### 2025
 
 ![2025 chart](./charts/2025.png)
