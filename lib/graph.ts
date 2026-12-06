@@ -29,6 +29,20 @@ export class Graph<T> {
     return Array.from(this.adjacencyList.keys());
   }
 
+  getNodesWithEdges(): { node: T; edges: T[] }[] {
+    return this.getNodes().map((node) => {
+      const edges = this.adjacencyList.get(node) ?? new Map();
+      return {
+        node,
+        edges: Array.from(edges.keys()),
+      };
+    });
+  }
+
+  getNodeEdges(node: T): T[] {
+    return Array.from(this.adjacencyList.get(node)?.keys() ?? []);
+  }
+
   findShortestPath(): { path: T[]; distance: number } {
     const nodes = this.getNodes();
     let shortestDistance = Infinity;
