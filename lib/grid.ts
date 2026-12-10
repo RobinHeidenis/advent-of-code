@@ -51,6 +51,72 @@ export class Grid<T = boolean> {
     ];
   }
 
+  public getNeighbours({ x, y }: Coordinate, diagonal = false): Coordinate[] {
+    const offsets = diagonal
+      ? [
+          [-1, -1],
+          [0, -1],
+          [1, -1],
+          [1, 0],
+          [1, 1],
+          [0, 1],
+          [-1, 1],
+          [-1, 0],
+        ]
+      : [
+          [0, -1],
+          [1, 0],
+          [0, 1],
+          [-1, 0],
+        ];
+
+    return offsets
+      .map(([dx, dy]) => ({ x: x + dx, y: y + dy }))
+      .filter((coordinate) => this.get(coordinate) !== undefined);
+  }
+
+  public findShortestPath(
+    start: Coordinate,
+    end: Coordinate,
+    {
+      canMove = () => true,
+      diagonal = false,
+    }: {
+      canMove?: (to: Coordinate, toValue: T, from: Coordinate, fromValue: T) => boolean;
+      diagonal?: boolean;
+    } = {},
+  ): Coordinate[] | null {
+    const endKey = makeCoordinateKey(end);
+    const previous = new Map<string, Coordinate | null>([[makeCoordinateKey(start), null]]);
+    const queue: Coordinate[] = [start];
+
+    for (let i = 0; i < queue.length; i++) {
+      const current = queue[i];
+
+      if (makeCoordinateKey(current) === endKey) {
+        const path: Coordinate[] = [];
+        let step: Coordinate | null | undefined = current;
+        while (step) {
+          path.push(step);
+          step = previous.get(makeCoordinateKey(step));
+        }
+        return path.reverse();
+      }
+
+      for (const next of this.getNeighbours(current, diagonal)) {
+        const key = makeCoordinateKey(next);
+        if (previous.has(key)) continue;
+        if (!canMove(next, this.get(next), current, this.get(current))) {
+          continue;
+        }
+        previous.set(key, current);
+        queue.push(next);
+      }
+    }
+
+    return null;
+  }
+
   public copy() {
     const newGrid = new Grid<T>();
     newGrid.setGrid(this.grid.map((row) => row.slice()));
@@ -79,8 +145,6 @@ export class BooleanGrid extends Grid<boolean> {
   }
 
   toString() {
-    return this.grid
-      .map((row) => row.map((c) => (c ? this.character : ".")).join(""))
-      .join("\n");
+    return this.grid.map((row) => row.map((c) => (c ? this.character : ".")).join("")).join("\n");
   }
 }

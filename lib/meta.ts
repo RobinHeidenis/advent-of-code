@@ -86,7 +86,7 @@ const daysThatShouldGetRawInput = {
   "2024": ["day-5", "day-13", "day-15", "day-24", "day-25"],
   "2017": ["day-25"],
   "2025": ["day-12"],
-  "2026": ["day-02"],
+  "2026": ["day-02", "day-10"],
 } as Record<string, string[]>;
 
 export const processInput = async (year: string, day: string, runWithRealInput: boolean) => {
